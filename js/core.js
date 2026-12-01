@@ -59,6 +59,21 @@
     t.exercises = (t.exercises || []).map((ex, i) => Object.assign({ id: ex.id || `${t.id}-${i + 1}` }, ex, { topic: t.id }));
     AP2.topics.push(t);
   });
+  // Originalprüfungen als eigene "Themen" registrieren (Übung, Fortschritt, Wiederholung, Simulation)
+  (window.AP2_EXAMS || []).forEach((e) => {
+    const id = 'pr-' + e.id;
+    const total = e.exercises.reduce((s, x) => s + (x.pts || 0), 0);
+    const overview = '<h2>Aufgabenübersicht</h2><div class="table-wrap"><table><tr><th>Aufgabe</th><th>Art</th><th>Punkte</th></tr>' +
+      e.exercises.map((x) => `<tr><td>${x.label || ''}</td><td>${{ mc: 'Auswahl', number: 'Rechnen', exact: 'Eingabe', order: 'Reihenfolge', match: 'Zuordnen', text: 'Freitext', netzplan: 'Netzplan', sql: 'SQL', code: 'Pseudocode/Code', diagram: 'Diagramm/Entwurf' }[x.type] || x.type}</td><td>${Math.round((x.pts || 0) * 10) / 10}</td></tr>`).join('') +
+      `<tr><th>Summe</th><th></th><th>${Math.round(total)}</th></tr></table></div>`;
+    AP2.topics.push({
+      id, area: e.area, original: true, term: e.term, minutes: e.minutes, icon: '📄',
+      title: e.title, summary: e.summary,
+      explain: (window.AP2_ORIG_NOTE || '') + '<h2>Ausgangssituation</h2>' + e.situation + overview +
+        `<div class="box tip"><span class="box-title">So nutzt du diese Prüfung</span>Unter <b>Üben</b> bearbeitest du jede Aufgabe einzeln mit sofortiger Lösung. Mit <b>Als Prüfung starten</b> läuft die komplette Prüfung unter Zeitdruck (${e.minutes} Minuten) und wird erst am Ende ausgewertet.</div>`,
+      exercises: e.exercises.map((ex, i) => Object.assign({ id: `${id}-${i + 1}` }, ex, { topic: id })),
+    });
+  });
   AP2.topic = (id) => AP2.topics.find((t) => t.id === id);
   AP2.area = (id) => AP2.areas.find((a) => a.id === id);
   AP2.allExercises = () => AP2.topics.flatMap((t) => t.exercises);

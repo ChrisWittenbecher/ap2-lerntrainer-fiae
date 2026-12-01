@@ -15,6 +15,7 @@ Jedes Prüfungsthema wird **erklärt**, kann **direkt geübt** werden, und bei F
   - **SQL direkt im Browser** (SQLite) – eigene Abfragen ausführen, Ergebnis wird mit der Musterlösung verglichen
   - **Programmieraufgaben** im Prüfungsstil (JavaScript, mit Pseudocode-Musterlösung) und automatischen Tests
   - **Freitext- und Diagrammaufgaben** mit Erwartungshorizont, Stichwort-Check, Bewertungskriterien und Selbstbewertung
+- **8 Originalprüfungen** (Sommer 2025, Sommer 2026, Winter 2026/27 – jeweils Teil 1, Teil 2 und WiSo, Winter ohne WiSo) mit eigenen Lösungsvorschlägen: aufgabenweise üben oder komplett unter Zeitdruck schreiben. SQL- und Pseudocode-Aufgaben sind interaktiv lösbar, die SQL-Lösungen reproduzieren die Ergebnistabellen der Prüfungshefte.
 - **Prüfungssimulation** mit Timer (90 bzw. 60 Minuten), Auswertung und Note nach IHK-Notenschlüssel
 - **Wiederholen** nach dem Karteikasten-Prinzip (falsche Aufgaben kommen wieder, richtige in wachsenden Abständen)
 - **Belegsatz-Spickzettel** mit UML- und SQL-Notation
@@ -26,7 +27,7 @@ Jedes Prüfungsthema wird **erklärt**, kann **direkt geübt** werden, und bei F
 Keine Installation nötig – es ist eine statische Web-App:
 
 - **Lokal:** `index.html` im Browser öffnen (Doppelklick). Funktioniert auch offline.
-- **Online:** Über GitHub Pages veröffentlichen (Repository → *Settings* → *Pages* → *Deploy from a branch* → `main` / `root`).
+- **Online:** Über GitHub Pages möglich – wegen der Originalprüfungen aber nur, wenn die Seite nicht öffentlich ist (siehe Hinweis unten).
 
 ## KI-Tutor einrichten (optional)
 
@@ -51,6 +52,7 @@ data/teil1.js         Inhalte Prüfungsbereich 1
 data/teil2.js         Inhalte Prüfungsbereich 2 + Beispieldatenbanken
 data/wiso.js          Inhalte WiSo
 data/belegsatz.js     Notations-Spickzettel
+data/pruefungen-*.js  Originalprüfungen mit Lösungsvorschlägen (privat!)
 vendor/               sql.js (asm.js-Build) und gebündeltes Anthropic-SDK
 tests/                Inhalts- und Logiktests
 ```
@@ -75,6 +77,8 @@ npm test
 npm run build:vendor   # nur nötig, um sql.js / Anthropic-SDK zu aktualisieren
 ```
 
-## Hinweis
+## Hinweis zu den Originalprüfungen
 
-Alle Übungsaufgaben sind **eigene Aufgaben im Stil der AP2**. Die Original-Prüfungsaufgaben der IHK/ZPA sind urheberrechtlich geschützt und **nicht** enthalten – bitte auch keine einfügen. Rechtliche Werte (z. B. Beitragssätze) entsprechen dem Stand 2026 und ändern sich regelmäßig.
+Die Dateien `data/pruefungen-2025.js` und `data/pruefungen-2026.js` enthalten Aufgabentexte der IHK-Abschlussprüfungen (© ZPA Nord-West / IHK). Sie sind **nur für die private Prüfungsvorbereitung** gedacht. Das Repository deshalb **privat** halten und die App mit diesen Dateien nicht öffentlich (z. B. über öffentliches GitHub Pages) bereitstellen. Die Lösungen sind eigene Lösungsvorschläge, keine offiziellen IHK-Lösungshinweise.
+
+Alle übrigen Übungsaufgaben sind eigene Aufgaben im Stil der AP2. Rechtliche Werte (z. B. Beitragssätze) entsprechen dem Stand 2026 und ändern sich regelmäßig.

@@ -62,7 +62,7 @@
         <div class="area-head"><div class="area-num">${a.num}</div><div><h2>${esc(a.title)}</h2><span class="muted small">${a.minutes} Minuten · 100 Punkte · ${ap.ok}/${ap.total} Aufgaben gelöst</span></div>
         <span class="spacer"></span><a class="btn small" href="#pruefung-${a.id}">⏱ Simulation</a></div>
         <div class="topic-grid">`;
-      AP2.topics.filter((t) => t.area === a.id).forEach((t) => {
+      AP2.topics.filter((t) => t.area === a.id && !t.original).forEach((t) => {
         const p = AP2.store.topicProgress(t);
         html += `<a class="card topic-card" href="#thema-${t.id}">
           <h3>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</h3><p>${esc(t.summary)}</p>
@@ -70,6 +70,20 @@
       });
       html += '</div></section>';
     });
+    const orig = AP2.topics.filter((t) => t.original);
+    if (orig.length) {
+      html += `<section class="area"><div class="area-head"><div class="area-num" style="background:var(--text);color:var(--bg)">📄</div><div><h2>Originalprüfungen</h2><span class="muted small">Echte AP2-Aufgaben mit eigenen Lösungsvorschlägen – einzeln üben oder komplett unter Zeitdruck schreiben</span></div></div>
+        <div class="topic-grid">`;
+      orig.forEach((t) => {
+        const p = AP2.store.topicProgress(t), a = AP2.area(t.area);
+        html += `<div class="card topic-card ${a.cls}" style="border-left-color:var(--${a.cls})">
+          <span class="pill ${a.cls}" style="align-self:flex-start">${esc(t.term)} · ${esc(a.short)}</span>
+          <h3>${esc(a.title)}</h3><p>${esc(t.summary)}</p>
+          ${progressBar(p.pct)}<div class="topic-meta"><span>${p.ok}/${p.total} gelöst</span><span>${t.minutes} Min.</span></div>
+          <div class="row"><a class="btn small" href="#thema-${t.id}--ueben">✏️ Üben</a><a class="btn small primary" href="#pruefung-${t.id}">⏱ Prüfung starten</a></div></div>`;
+      });
+      html += '</div></section>';
+    }
     app.innerHTML = html;
   }
 
@@ -82,12 +96,14 @@
     const a = AP2.area(t.area);
     tab = tab || 'erklaerung';
     const p = AP2.store.topicProgress(t);
-    const idx = AP2.topics.indexOf(t);
-    const prev = AP2.topics[idx - 1], next = AP2.topics[idx + 1];
+    const siblings = AP2.topics.filter((x) => !!x.original === !!t.original);
+    const idx = siblings.indexOf(t);
+    const prev = siblings[idx - 1], next = siblings[idx + 1];
     app.innerHTML = `<div class="${a.cls}">
       <div class="crumbs"><a href="#start">Übersicht</a> › ${esc(a.short)}</div>
       <div class="topic-header"><div style="flex:1;min-width:240px"><h1>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</h1><p class="muted" style="margin:0">${esc(t.summary)}</p></div>
-        <div style="min-width:180px"><div class="row small"><span class="pill ${a.cls}">${esc(a.short)}</span><span class="spacer"></span>${p.ok}/${p.total}</div><div style="margin-top:6px">${progressBar(p.pct)}</div></div></div>
+        <div style="min-width:180px"><div class="row small"><span class="pill ${a.cls}">${esc(t.original ? t.term + ' · ' + a.short : a.short)}</span><span class="spacer"></span>${p.ok}/${p.total}</div><div style="margin-top:6px">${progressBar(p.pct)}</div>
+        ${t.original ? `<a class="btn small primary" style="margin-top:10px" href="#pruefung-${t.id}">⏱ Als Prüfung starten (${t.minutes} Min.)</a>` : ''}</div></div>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="erklaerung" class="${tab === 'erklaerung' ? 'active' : ''}">📖 Erklärung</button>
         <button role="tab" data-tab="ueben" class="${tab === 'ueben' ? 'active' : ''}">✏️ Üben (${t.exercises.length})</button>
@@ -226,7 +242,7 @@
     return '6 (ungenügend)';
   }
   function buildExam(areaId) {
-    const pool = AP2.topics.filter((t) => t.area === areaId).flatMap((t) => t.exercises);
+    const pool = AP2.topics.filter((t) => t.area === areaId && !t.original).flatMap((t) => t.exercises);
     if (areaId === 'wiso') {
       const auto = pool.filter((e) => ['mc', 'number', 'exact', 'order', 'match'].includes(e.type));
       return AP2.shuffle(auto).slice(0, 30).map((e) => Object.assign({}, e, { pts: 100 / 30 }));
@@ -249,21 +265,28 @@
       <div class="exam-choice">${AP2.areas.map((a) => `<div class="card ${a.cls}"><div class="area-head"><div class="area-num">${a.num}</div><h3 style="margin:0">${esc(a.title)}</h3></div>
         <p class="muted small">${a.id === 'wiso' ? '30 Aufgaben (Auswahl, Rechnen, Zuordnen)' : 'ca. 100 Punkte, gemischte Aufgabentypen'} · ${a.minutes} Minuten</p>
         <a class="btn primary" href="#pruefung-${a.id}">Starten</a></div>`).join('')}</div>
+      <h2>Originalprüfungen komplett schreiben</h2>
+      <div class="exam-choice">${AP2.topics.filter((t) => t.original).map((t) => { const a = AP2.area(t.area); return `<div class="card ${a.cls}"><span class="pill ${a.cls}">${esc(t.term)}</span><h3 style="margin:8px 0 4px">${esc(a.title)}</h3>
+        <p class="muted small">${t.exercises.length} Aufgaben · ${t.minutes} Minuten</p><a class="btn primary" href="#pruefung-${t.id}">Starten</a></div>`; }).join('')}</div>
       ${hist.length ? `<h2>Bisherige Simulationen</h2><div class="table-wrap"><table><thead><tr><th>Datum</th><th>Bereich</th><th>Ergebnis</th><th>Note (IHK-Schlüssel)</th></tr></thead><tbody>
-        ${hist.map((h) => `<tr><td>${new Date(h.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(AP2.area(h.area).short)}</td><td>${h.pct} %${h.pending ? ` <span class="muted small">(${h.pending} unbewertet)</span>` : ''}</td><td>${ihkNote(h.pct)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+        ${hist.map((h) => `<tr><td>${new Date(h.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(h.title || AP2.area(h.area).short)}</td><td>${h.pct} %${h.pending ? ` <span class="muted small">(${h.pending} unbewertet)</span>` : ''}</td><td>${ihkNote(h.pct)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   }
-  function viewExam(areaId) {
+  function viewExam(param) {
+    const orig = AP2.topic(param);
+    const areaId = orig && orig.original ? orig.area : param;
     const a = AP2.area(areaId);
     if (!a) return viewNotFound();
     setNav('exam');
-    const set = buildExam(areaId);
+    const set = orig && orig.original ? orig.exercises : buildExam(areaId);
+    const examTitle = orig && orig.original ? orig.title : a.title;
+    const minutes = orig && orig.original ? orig.minutes : a.minutes;
     const totalPts = set.reduce((s, e) => s + AP2.exPoints(e), 0);
     const results = {};
     let submitted = false, entry = null;
-    let remaining = a.minutes * 60;
-    app.innerHTML = `<div class="${a.cls}"><div class="card exam-bar"><b>${esc(a.title)}</b><span class="spacer"></span><span class="timer" id="timer"></span>
+    let remaining = minutes * 60;
+    app.innerHTML = `<div class="${a.cls}"><div class="card exam-bar"><b>${esc(examTitle)}</b><span class="spacer"></span><span class="timer" id="timer"></span>
       <button class="btn primary" id="submit">Abgeben</button></div>
-      <div id="exam-result"></div><div id="exam-list"></div></div>`;
+      <div id="exam-result"></div>${orig && orig.original ? `<details class="card" open style="margin-bottom:14px"><summary><b>Ausgangssituation</b></summary>${(window.AP2_EXAMS.find((e) => 'pr-' + e.id === orig.id) || {}).situation || ''}</details>` : ''}<div id="exam-list"></div></div>`;
     const list = AP2.$('#exam-list', app);
     const ctrls = set.map((ex, i) => {
       const el = document.createElement('div'); list.appendChild(el);
@@ -286,9 +309,9 @@
       const pct = Math.round((got / totalPts) * 100);
       AP2.$('#exam-result', app).innerHTML = `<div class="card" style="margin-bottom:16px"><div class="row"><div><div class="muted small">Ergebnis${pending ? ' (vorläufig)' : ''}</div><div class="score-big">${pct} %</div></div>
         <div><div class="muted small">Note nach IHK-Schlüssel</div><b style="font-size:1.3rem">${ihkNote(pct)}</b></div><span class="spacer"></span>
-        <a class="btn" href="#pruefung">Zur Übersicht</a><a class="btn primary" href="#pruefung-${areaId}" id="again">Neue Simulation</a></div>
+        <a class="btn" href="#pruefung">Zur Übersicht</a><a class="btn primary" href="#pruefung-${param}" id="again">${orig && orig.original ? 'Nochmal schreiben' : 'Neue Simulation'}</a></div>
         ${pending ? `<p class="small muted">Noch <b>${pending}</b> Aufgabe(n) selbst bewerten (Freitext/Diagramm) – die Note aktualisiert sich automatisch.</p>` : ''}</div>`;
-      entry = Object.assign(entry || { id: Date.now(), at: Date.now(), area: areaId }, { pct, pending });
+      entry = Object.assign(entry || { id: Date.now(), at: Date.now(), area: areaId, title: orig && orig.original ? orig.title : '' }, { pct, pending });
       AP2.store.saveExam(entry);
     }
     async function submit() {

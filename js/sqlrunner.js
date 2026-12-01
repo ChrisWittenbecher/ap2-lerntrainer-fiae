@@ -65,16 +65,33 @@
     let userRes;
     try { userRes = run(dbUser, userSql); }
     catch (e) { dbUser.close(); dbSol.close(); return { ok: false, error: e.message }; }
-    const solRes = run(dbSol, ex.solution);
+    let solRes = run(dbSol, ex.solution);
+    // Alternative, ebenfalls akzeptierte Lösungen (z. B. andere Lesart der Aufgabe)
+    if (ex.mode !== 'state' && ex.alt && userRes && rowsKey(userRes, !!ex.ordered) !== rowsKey(solRes, !!ex.ordered)) {
+      for (const a of ex.alt) {
+        const dbA = await freshDb(ex.dataset);
+        const r = run(dbA, a); dbA.close();
+        if (rowsKey(userRes, !!ex.ordered) === rowsKey(r, !!ex.ordered)) { solRes = r; break; }
+      }
+    }
     let ok, detail = '';
     if (ex.mode === 'state') {
       ok = true;
+      let dbAlt = null;
       for (const t of ex.checkTables) {
         const q = `SELECT * FROM ${t} ORDER BY 1`;
         let a, b;
         try { a = run(dbUser, q); } catch (e) { ok = false; detail = e.message; break; }
         b = run(dbSol, q);
-        if (rowsKey(a, false) !== rowsKey(b, false)) { ok = false; detail = `Inhalt der Tabelle ${t} stimmt nicht mit der erwarteten Lösung überein.`; }
+        if (rowsKey(a, false) !== rowsKey(b, false)) {
+          let altOk = false;
+          for (const alt of ex.alt || []) {
+            dbAlt = await freshDb(ex.dataset); run(dbAlt, alt);
+            altOk = rowsKey(a, false) === rowsKey(run(dbAlt, q), false); dbAlt.close();
+            if (altOk) break;
+          }
+          if (!altOk) { ok = false; detail = `Inhalt der Tabelle ${t} stimmt nicht mit der erwarteten Lösung überein.`; }
+        }
       }
       const preview = ex.checkTables.map((t) => `<p class="small"><b>${t}</b> nach deiner Anweisung:</p>` + (() => { try { return tableHtml(run(dbUser, `SELECT * FROM ${t}`), 15); } catch (e) { return `<p class="err">${AP2.esc(e.message)}</p>`; } })()).join('');
       dbUser.close(); dbSol.close();

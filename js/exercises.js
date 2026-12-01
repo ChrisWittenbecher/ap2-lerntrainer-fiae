@@ -369,8 +369,8 @@
     const area = topic && AP2.area(topic.area);
     el.classList.add('card', 'ex');
     el.innerHTML = `<div class="ex-head">
-        ${opts.num ? `<span class="ex-num">Aufgabe ${opts.num}</span>` : ''}
-        <span class="ex-type">${AP2.exTypeLabel(ex.type)} · ${AP2.exPoints(ex)} P.</span>
+        ${ex.label ? `<span class="ex-num">Aufgabe ${esc(ex.label)}</span>` : opts.num ? `<span class="ex-num">Aufgabe ${opts.num}</span>` : ''}
+        <span class="ex-type">${AP2.exTypeLabel(ex.type)} · ${Math.round(AP2.exPoints(ex) * 10) / 10} P.</span>
         ${opts.showTopic && topic ? `<a class="pill ${area.cls}" href="#thema-${topic.id}">${esc(topic.title)}</a>` : ''}
         <span class="ex-status ${!opts.exam && st ? st.last : ''}">${!opts.exam && st ? RESULT_TEXT[st.last] || '' : ''}</span>
       </div>
