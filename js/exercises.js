@@ -87,7 +87,7 @@
     const ol = AP2.h('<ol class="order-list"></ol>');
     body.appendChild(AP2.h('<p class="muted small">Bringe die Schritte mit ▲/▼ in die richtige Reihenfolge.</p>'));
     body.appendChild(ol);
-    let locked = false;
+    let locked = false, touched = false;
     function draw() {
       ol.innerHTML = items.map((x, k) => `<li data-k="${k}"><span class="idx">${k + 1}.</span><span class="txt">${x.t}</span>
         <button class="btn small ghost" data-mv="-1" aria-label="nach oben" ${k === 0 || locked ? 'disabled' : ''}>▲</button>
@@ -97,6 +97,7 @@
       const b = e.target.closest('button[data-mv]'); if (!b || locked) return;
       const k = +b.closest('li').dataset.k, d = +b.dataset.mv;
       [items[k], items[k + d]] = [items[k + d], items[k]];
+      touched = true;
       draw();
       const btn = AP2.$(`li[data-k="${k + d}"] button[data-mv="${d}"]`, ol) || AP2.$(`li[data-k="${k + d}"] button`, ol);
       if (btn) btn.focus();
@@ -104,6 +105,7 @@
     draw();
     return {
       check() {
+        if (!touched) return { empty: true };   // nichts umsortiert = nicht bearbeitet
         const correct = items.filter((x, k) => x.i === k).length;
         AP2.$$('li', ol).forEach((li, k) => { li.classList.toggle('correct', items[k].i === k); li.classList.toggle('wrong', items[k].i !== k); });
         const result = correct === items.length ? 'ok' : correct >= items.length * 0.6 ? 'part' : 'bad';
@@ -369,7 +371,7 @@
     el.innerHTML = `<div class="ex-head">
         ${opts.num ? `<span class="ex-num">Aufgabe ${opts.num}</span>` : ''}
         <span class="ex-type">${AP2.exTypeLabel(ex.type)} · ${AP2.exPoints(ex)} P.</span>
-        ${opts.showTopic && topic ? `<a class="pill ${area.cls}" href="#/thema/${topic.id}">${esc(topic.title)}</a>` : ''}
+        ${opts.showTopic && topic ? `<a class="pill ${area.cls}" href="#thema-${topic.id}">${esc(topic.title)}</a>` : ''}
         <span class="ex-status ${!opts.exam && st ? st.last : ''}">${!opts.exam && st ? RESULT_TEXT[st.last] || '' : ''}</span>
       </div>
       <div class="ex-q">${ex.q}</div>

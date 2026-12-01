@@ -41,9 +41,9 @@
         <h1>Bereit für die AP2? 💪</h1>
         <p class="muted">Lerne jedes Prüfungsthema mit Erklärung, übe direkt mit interaktiven Aufgaben und simuliere die Prüfung unter Zeitdruck.</p>
         <div class="row" style="margin-top:12px">
-          ${lastTopic ? `<a class="btn primary" href="#/thema/${lastTopic.id}">▶ Weiter: ${esc(lastTopic.title)}</a>` : `<a class="btn primary" href="#/thema/${AP2.topics[0].id}">▶ Mit dem ersten Thema starten</a>`}
-          <a class="btn" href="#/wiederholen">🔁 Wiederholen${due ? ` (${due})` : ''}</a>
-          <a class="btn" href="#/pruefung">⏱ Prüfung simulieren</a>
+          ${lastTopic ? `<a class="btn primary" href="#thema-${lastTopic.id}">▶ Weiter: ${esc(lastTopic.title)}</a>` : `<a class="btn primary" href="#thema-${AP2.topics[0].id}">▶ Mit dem ersten Thema starten</a>`}
+          <a class="btn" href="#wiederholen">🔁 Wiederholen${due ? ` (${due})` : ''}</a>
+          <a class="btn" href="#pruefung">⏱ Prüfung simulieren</a>
         </div>
       </div>
       <div class="card">
@@ -60,11 +60,11 @@
       const ap = areaProgress(a.id);
       html += `<section class="area ${a.cls}">
         <div class="area-head"><div class="area-num">${a.num}</div><div><h2>${esc(a.title)}</h2><span class="muted small">${a.minutes} Minuten · 100 Punkte · ${ap.ok}/${ap.total} Aufgaben gelöst</span></div>
-        <span class="spacer"></span><a class="btn small" href="#/pruefung/${a.id}">⏱ Simulation</a></div>
+        <span class="spacer"></span><a class="btn small" href="#pruefung-${a.id}">⏱ Simulation</a></div>
         <div class="topic-grid">`;
       AP2.topics.filter((t) => t.area === a.id).forEach((t) => {
         const p = AP2.store.topicProgress(t);
-        html += `<a class="card topic-card" href="#/thema/${t.id}">
+        html += `<a class="card topic-card" href="#thema-${t.id}">
           <h3>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</h3><p>${esc(t.summary)}</p>
           ${progressBar(p.pct)}<div class="topic-meta"><span>${p.ok}/${p.total} gelöst</span><span>${t.exercises.length} Aufgaben</span></div></a>`;
       });
@@ -85,7 +85,7 @@
     const idx = AP2.topics.indexOf(t);
     const prev = AP2.topics[idx - 1], next = AP2.topics[idx + 1];
     app.innerHTML = `<div class="${a.cls}">
-      <div class="crumbs"><a href="#/">Übersicht</a> › ${esc(a.short)}</div>
+      <div class="crumbs"><a href="#start">Übersicht</a> › ${esc(a.short)}</div>
       <div class="topic-header"><div style="flex:1;min-width:240px"><h1>${t.icon ? t.icon + ' ' : ''}${esc(t.title)}</h1><p class="muted" style="margin:0">${esc(t.summary)}</p></div>
         <div style="min-width:180px"><div class="row small"><span class="pill ${a.cls}">${esc(a.short)}</span><span class="spacer"></span>${p.ok}/${p.total}</div><div style="margin-top:6px">${progressBar(p.pct)}</div></div></div>
       <div class="tabs" role="tablist">
@@ -94,11 +94,11 @@
         <button role="tab" data-tab="tutor" class="${tab === 'tutor' ? 'active' : ''}">🤖 Tutor fragen</button>
       </div>
       <div id="tab-body"></div>
-      <hr><div class="row">${prev ? `<a class="btn ghost" href="#/thema/${prev.id}">← ${esc(prev.title)}</a>` : ''}<span class="spacer"></span>${next ? `<a class="btn ghost" href="#/thema/${next.id}">${esc(next.title)} →</a>` : ''}</div>
+      <hr><div class="row">${prev ? `<a class="btn ghost" href="#thema-${prev.id}">← ${esc(prev.title)}</a>` : ''}<span class="spacer"></span>${next ? `<a class="btn ghost" href="#thema-${next.id}">${esc(next.title)} →</a>` : ''}</div>
     </div>`;
     AP2.$('.tabs', app).addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]'); if (!b) return;
-      location.hash = `#/thema/${id}/${b.dataset.tab}`;
+      location.hash = b.dataset.tab === 'erklaerung' ? `#thema-${id}` : `#thema-${id}--${b.dataset.tab}`;
     });
     const body = AP2.$('#tab-body', app);
     if (tab === 'erklaerung') renderExplain(t, body);
@@ -108,7 +108,7 @@
 
   function renderExplain(t, body) {
     body.innerHTML = `<article class="explain">${t.explain}</article>
-      <div class="row" style="margin-top:20px"><a class="btn primary" href="#/thema/${t.id}/ueben">✏️ Jetzt üben</a><a class="btn" href="#/thema/${t.id}/tutor">🤖 Noch Fragen? Tutor fragen</a></div>`;
+      <div class="row" style="margin-top:20px"><a class="btn primary" href="#thema-${t.id}--ueben">✏️ Jetzt üben</a><a class="btn" href="#thema-${t.id}--tutor">🤖 Noch Fragen? Tutor fragen</a></div>`;
     // eingebettete Diagramme
     AP2.$$('[data-activity]', body).forEach((el) => { el.innerHTML = AP2.diagram.activity(JSON.parse(el.dataset.activity)); });
     AP2.$$('[data-netzplan]', body).forEach((el) => { el.innerHTML = AP2.netzplan.svg(AP2.netzplan.compute(JSON.parse(el.dataset.netzplan))); });
@@ -143,7 +143,7 @@
     const hist = (chats[t.id] = chats[t.id] || []);
     const hasKey = AP2.tutor.hasKey();
     body.innerHTML = `<div class="card">
-      ${hasKey ? '' : `<div class="box warn"><span class="box-title">KI-Tutor einrichten</span>Für den Tutor brauchst du einen eigenen API-Key der Claude API (console.anthropic.com). Trage ihn unter <a href="#/einstellungen">⚙︎ Einstellungen</a> ein – er bleibt nur in deinem Browser gespeichert.</div>`}
+      ${hasKey ? '' : `<div class="box warn"><span class="box-title">KI-Tutor einrichten</span>Für den Tutor brauchst du einen eigenen API-Key der Claude API (console.anthropic.com). Trage ihn unter <a href="#einstellungen">⚙︎ Einstellungen</a> ein – er bleibt nur in deinem Browser gespeichert.</div>`}
       <div class="quick">
         ${['Erklär mir das Thema einfach – wie für Einsteiger.', 'Gib mir ein konkretes Beispiel aus einem Ausbildungsbetrieb.', 'Stell mir eine typische AP2-Prüfungsfrage dazu und bewerte danach meine Antwort.', 'Was sind die häufigsten Fehler in der Prüfung bei diesem Thema?', 'Fasse die wichtigsten Punkte als Spickzettel zusammen.']
           .map((q) => `<button class="btn small" data-q="${esc(q)}" ${hasKey ? '' : 'disabled'}>${esc(q.split(' – ')[0].replace(/\.$/, ''))}</button>`).join('')}
@@ -189,7 +189,7 @@
     if (prefill) { input.value = prefill; input.focus(); }
   }
   AP2.openTutor = function (topicId, text) {
-    location.hash = `#/thema/${topicId}/tutor`;
+    location.hash = `#thema-${topicId}--tutor`;
     setTimeout(() => { const i = document.getElementById('chat-in'); if (i && text) { i.value = text; i.focus(); } }, 50);
   };
 
@@ -248,7 +248,7 @@
       <p class="muted">Zufällig zusammengestellte Aufgaben unter Zeitdruck – wie in der echten AP2. Auswertung erst nach dem Abgeben. Freitext- und Diagrammaufgaben bewertest du danach selbst anhand der Musterlösung.</p>
       <div class="exam-choice">${AP2.areas.map((a) => `<div class="card ${a.cls}"><div class="area-head"><div class="area-num">${a.num}</div><h3 style="margin:0">${esc(a.title)}</h3></div>
         <p class="muted small">${a.id === 'wiso' ? '30 Aufgaben (Auswahl, Rechnen, Zuordnen)' : 'ca. 100 Punkte, gemischte Aufgabentypen'} · ${a.minutes} Minuten</p>
-        <a class="btn primary" href="#/pruefung/${a.id}">Starten</a></div>`).join('')}</div>
+        <a class="btn primary" href="#pruefung-${a.id}">Starten</a></div>`).join('')}</div>
       ${hist.length ? `<h2>Bisherige Simulationen</h2><div class="table-wrap"><table><thead><tr><th>Datum</th><th>Bereich</th><th>Ergebnis</th><th>Note (IHK-Schlüssel)</th></tr></thead><tbody>
         ${hist.map((h) => `<tr><td>${new Date(h.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(AP2.area(h.area).short)}</td><td>${h.pct} %${h.pending ? ` <span class="muted small">(${h.pending} unbewertet)</span>` : ''}</td><td>${ihkNote(h.pct)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   }
@@ -286,7 +286,7 @@
       const pct = Math.round((got / totalPts) * 100);
       AP2.$('#exam-result', app).innerHTML = `<div class="card" style="margin-bottom:16px"><div class="row"><div><div class="muted small">Ergebnis${pending ? ' (vorläufig)' : ''}</div><div class="score-big">${pct} %</div></div>
         <div><div class="muted small">Note nach IHK-Schlüssel</div><b style="font-size:1.3rem">${ihkNote(pct)}</b></div><span class="spacer"></span>
-        <a class="btn" href="#/pruefung">Zur Übersicht</a><a class="btn primary" href="#/pruefung/${areaId}" id="again">Neue Simulation</a></div>
+        <a class="btn" href="#pruefung">Zur Übersicht</a><a class="btn primary" href="#pruefung-${areaId}" id="again">Neue Simulation</a></div>
         ${pending ? `<p class="small muted">Noch <b>${pending}</b> Aufgabe(n) selbst bewerten (Freitext/Diagramm) – die Note aktualisiert sich automatisch.</p>` : ''}</div>`;
       entry = Object.assign(entry || { id: Date.now(), at: Date.now(), area: areaId }, { pct, pending });
       AP2.store.saveExam(entry);
@@ -301,7 +301,7 @@
       summarize();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    AP2.$('#submit', app).addEventListener('click', () => { if (confirm('Prüfung jetzt abgeben und auswerten?')) submit(); });
+    AP2.$('#submit', app).addEventListener('click', (e) => AP2.confirmInline(e.currentTarget, 'Jetzt abgeben?', submit));
     AP2.$('#exam-result', app).addEventListener('click', (e) => { if (e.target.id === 'again') { e.preventDefault(); route(true); } });
   }
 
@@ -354,8 +354,15 @@
       } catch (e) { msg.innerHTML = `<span class="err">${esc(AP2.tutor.friendlyError(e))}</span>`; }
     });
     AP2.$('#theme', app).addEventListener('change', (e) => { AP2.store.setSetting('theme', e.target.value); AP2.applyTheme(); });
-    AP2.$('#exp', app).addEventListener('click', () => {
-      const blob = new Blob([AP2.store.exportJSON()], { type: 'application/json' });
+    AP2.$('#exp', app).addEventListener('click', (e) => {
+      const json = AP2.store.exportJSON();
+      // Zusätzlich als Text anzeigen, falls Downloads blockiert sind (z. B. in eingebetteten Ansichten)
+      const sec = e.currentTarget.closest('section');
+      let ta = AP2.$('#exp-text', sec);
+      if (!ta) { ta = AP2.h('<textarea id="exp-text" class="code" readonly aria-label="Lernstand als JSON" style="margin-top:10px;min-height:120px"></textarea>'); sec.appendChild(ta); }
+      ta.value = json; ta.select();
+      try { navigator.clipboard.writeText(json).then(() => AP2.toast('Lernstand in die Zwischenablage kopiert'), () => {}); } catch (err) { /* ignorieren */ }
+      const blob = new Blob([json], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ap2-lernstand.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
@@ -363,22 +370,25 @@
       const f = e.target.files[0]; if (!f) return;
       try { AP2.store.importJSON(await f.text()); AP2.toast('Lernstand importiert'); updateBadge(); } catch (err) { AP2.toast('Import fehlgeschlagen: ' + err.message); }
     });
-    AP2.$('#reset', app).addEventListener('click', () => { if (confirm('Wirklich den gesamten Lernfortschritt löschen?')) { AP2.store.reset(); updateBadge(); AP2.toast('Fortschritt zurückgesetzt'); } });
+    AP2.$('#reset', app).addEventListener('click', (e) => AP2.confirmInline(e.currentTarget, 'Wirklich alles löschen?', () => { AP2.store.reset(); updateBadge(); AP2.toast('Fortschritt zurückgesetzt'); }));
   }
 
-  function viewNotFound() { app.innerHTML = '<div class="empty"><h1>Seite nicht gefunden</h1><a class="btn" href="#/">Zur Übersicht</a></div>'; }
+  function viewNotFound() { app.innerHTML = '<div class="empty"><h1>Seite nicht gefunden</h1><a class="btn" href="#start">Zur Übersicht</a></div>'; }
 
   // ---------------- Router ----------------
   function route(force) {
     if (cleanup) { cleanup(); cleanup = null; }
-    const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
-    const [p0, p1, p2] = parts;
-    if (!p0) viewHome();
-    else if (p0 === 'thema') viewTopic(p1, p2);
-    else if (p0 === 'wiederholen') viewReview();
-    else if (p0 === 'pruefung') p1 ? viewExam(p1) : viewExamStart();
-    else if (p0 === 'belegsatz') viewRef();
-    else if (p0 === 'einstellungen') viewSettings();
+    // Routen: #start, #wiederholen, #pruefung, #pruefung-<bereich>, #belegsatz, #einstellungen,
+    //         #thema-<id> und #thema-<id>--ueben / --tutor   (nur Buchstaben, Ziffern, Bindestriche)
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    let m;
+    if (!h || h === 'start') viewHome();
+    else if ((m = h.match(/^thema-(.+?)(?:--(erklaerung|ueben|tutor))?$/))) viewTopic(m[1], m[2]);
+    else if (h === 'wiederholen') viewReview();
+    else if (h === 'pruefung') viewExamStart();
+    else if ((m = h.match(/^pruefung-(.+)$/))) viewExam(m[1]);
+    else if (h === 'belegsatz') viewRef();
+    else if (h === 'einstellungen') viewSettings();
     else viewNotFound();
     if (!force || force === true) window.scrollTo(0, 0);
     app.focus({ preventScroll: true });

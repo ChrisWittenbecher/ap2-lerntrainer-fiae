@@ -38,7 +38,7 @@ Regeln:
       if (err instanceof A.PermissionDeniedError) return 'Keine Berechtigung für dieses Modell mit diesem API-Key.';
       if (err instanceof A.NotFoundError) return 'Modell nicht gefunden. Bitte in den Einstellungen ein gültiges Modell wählen.';
       if (err instanceof A.RateLimitError) return 'Zu viele Anfragen (Rate-Limit). Bitte kurz warten und erneut versuchen.';
-      if (err instanceof A.APIConnectionError) return 'Keine Verbindung zur Claude API. Internetverbindung prüfen.';
+      if (err instanceof A.APIConnectionError) return 'Keine Verbindung zur Claude API. Internetverbindung prüfen. Hinweis: In eingebetteten Vorschauen (z. B. als claude.ai-Artifact) ist der Zugriff gesperrt – öffne die App dann lokal oder über GitHub Pages.';
       if (err instanceof A.APIError) return 'API-Fehler: ' + (err.message || err.status);
     }
     return err && err.message ? err.message : String(err);

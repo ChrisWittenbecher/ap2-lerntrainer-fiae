@@ -175,6 +175,20 @@
     return html;
   };
 
+  /** Bestätigung direkt im Seitenfluss statt confirm() (funktioniert auch in eingebetteten Ansichten) */
+  AP2.confirmInline = function (btn, question, onYes) {
+    if (btn.nextElementSibling && btn.nextElementSibling.classList.contains('confirm-inline')) return;
+    const box = AP2.h(`<span class="confirm-inline row" role="group" aria-label="${AP2.esc(question)}"><b>${AP2.esc(question)}</b>
+      <button type="button" class="btn small primary" data-yes>Ja</button><button type="button" class="btn small" data-no>Abbrechen</button></span>`);
+    btn.hidden = true;
+    btn.after(box);
+    AP2.$('[data-yes]', box).focus();
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('[data-yes]')) { box.remove(); btn.hidden = false; onYes(); }
+      else if (e.target.closest('[data-no]')) { box.remove(); btn.hidden = false; btn.focus(); }
+    });
+  };
+
   // Theme
   AP2.applyTheme = function () {
     const t = state.settings.theme;
