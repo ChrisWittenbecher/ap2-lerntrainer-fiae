@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AP2 Lerntrainer FIAE</title>
+  <meta name="description" content="Lern-App für die Abschlussprüfung Teil 2 – Fachinformatiker Anwendungsentwicklung: Themen erklärt, interaktiv üben, Prüfung simulieren.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232557d6'/%3E%3Ctext x='32' y='43' font-size='28' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EAP2%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="Zur Übersicht">
+      <span class="brand-mark">AP2</span>
+      <span class="brand-text">Lerntrainer <small>FI Anwendungsentwicklung</small></span>
+    </a>
+    <nav class="mainnav" aria-label="Hauptnavigation">
+      <a href="#/" data-nav="home">Übersicht</a>
+      <a href="#/wiederholen" data-nav="review">Wiederholen <span class="badge" id="due-badge" hidden></span></a>
+      <a href="#/pruefung" data-nav="exam">Prüfung simulieren</a>
+      <a href="#/belegsatz" data-nav="ref">Belegsatz</a>
+      <a href="#/einstellungen" data-nav="settings" aria-label="Einstellungen">⚙︎</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Hell/Dunkel umschalten">◐</button>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <noscript>Diese App benötigt JavaScript.</noscript>
+  </main>
+
+  <footer class="footer">
+    Eigene Übungsaufgaben im Stil der IHK-Abschlussprüfung Teil 2 (FIAE). Keine Original-Prüfungsaufgaben. Fortschritt wird nur lokal in deinem Browser gespeichert.
+  </footer>
+
+  <!-- Daten -->
+  <script src="data/teil1.js"></script>
+  <script src="data/teil2.js"></script>
+  <script src="data/wiso.js"></script>
+  <script src="data/belegsatz.js"></script>
+  <!-- Logik -->
+  <script src="js/core.js"></script>
+  <script src="js/netzplan.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/sqlrunner.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

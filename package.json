@@ -1,0 +1,16 @@
+{
+  "name": "ap2-lerntrainer",
+  "version": "1.0.0",
+  "description": "Lern-App für die AP2 Fachinformatiker Anwendungsentwicklung",
+  "scripts": {
+    "test": "node --test tests/validate.test.js",
+    "build:vendor": "esbuild scripts/anthropic-entry.js --bundle --minify --format=iife --platform=browser --outfile=vendor/anthropic-sdk.js && cp node_modules/sql.js/dist/sql-asm.js vendor/"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0"
+  },
+  "private": true
+}
