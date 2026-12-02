@@ -60,7 +60,8 @@
     AP2.topics.push(t);
   });
   // Originalprüfungen als eigene "Themen" registrieren (Übung, Fortschritt, Wiederholung, Simulation)
-  (window.AP2_EXAMS || []).forEach((e) => {
+  const examKey = (e) => parseInt(e.id.slice(1, 3), 10) * 2 + (e.id[0] === 'w' ? 1 : 0); // s24 < s25 < s26 < w26
+  (window.AP2_EXAMS || []).slice().sort((a, b) => examKey(a) - examKey(b) || a.id.localeCompare(b.id)).forEach((e) => {
     const id = 'pr-' + e.id;
     const total = e.exercises.reduce((s, x) => s + (x.pts || 0), 0);
     const overview = '<h2>Aufgabenübersicht</h2><div class="table-wrap"><table><tr><th>Aufgabe</th><th>Art</th><th>Punkte</th></tr>' +

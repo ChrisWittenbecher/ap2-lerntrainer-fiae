@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 global.window = {};
-for (const f of ['data/teil1.js', 'data/teil2.js', 'data/wiso.js', 'data/belegsatz.js', 'data/pruefungen-2025.js', 'data/pruefungen-2026.js']) {
+for (const f of ['data/teil1.js', 'data/teil2.js', 'data/wiso.js', 'data/belegsatz.js', 'data/pruefungen-2025.js', 'data/pruefungen-2024.js', 'data/pruefungen-2026.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 }
 const exams = window.AP2_EXAMS;
@@ -159,7 +159,7 @@ test('Rechenaufgaben: Kontrollrechnungen', () => {
 });
 
 test('Originalprüfungen: vollständig, Punkte plausibel, WiSo mit 30 Aufgaben', () => {
-  assert.equal(exams.length, 8);
+  assert.equal(exams.length, 10);
   for (const e of exams) {
     const sum = e.exercises.reduce((s, x) => s + x.pts, 0);
     if (e.area === 'wiso') { assert.equal(e.exercises.length, 30, e.id); }
@@ -186,6 +186,14 @@ test('Originalprüfungen: SQL-Lösungen reproduzieren die Ergebnistabellen der H
   const db = new SQL.Database(); db.exec(datasets.tierbestand.setup); db.exec(ex('s26-t2', '4ca)').solution);
   assert.deepEqual(db.exec('SELECT A_TBID, A_Tierkategorie, A_MaxGewicht FROM Archiv_Tierbestand WHERE A_TBID > 1000 ORDER BY 1')[0].values, [[1005, 'Schweine', 540], [1006, 'Kühe', 701]]);
   db.close();
+  // Sommer 2024: Ergebnistabellen (Min/Max/Durchschnitt bzw. Jahre) aus dem Heft
+  const b = q('aktien', ex('s24-t2', '4b)').solution).map((r) => [r[0], r[2], r[3], Math.round(r[4] * 1e6) / 1e6]);
+  assert.deepEqual(b, [[1, 53.55, 54.19, 53.87], [2, 54, 54.21, 54.076667], [3, 53.98, 54.06, 54.02], [4, 53.99, 53.99, 53.99]]);
+  assert.deepEqual(q('aktien', ex('s24-t2', '4d)').solution).map((r) => r.slice(0, 3)), [['2024', 53.55, 54.21], ['2023', 48.33, 52.09], ['2022', 48.32, 51.44]]);
+  const db2 = new SQL.Database(); db2.exec(datasets.aktien.setup); db2.exec(ex('s24-t2', '4c)').solution);
+  assert.equal(db2.exec("SELECT COUNT(*) FROM AktienKurs WHERE AK_DatumZeit < '2024'")[0].values[0][0], 0);
+  assert.equal(db2.exec('SELECT COUNT(*) FROM AktienKursArchiv')[0].values[0][0], 9);
+  db2.close();
 });
 
 test('Originalprüfungen: Netzplan Sommer 2026 und Speicherberechnung', () => {

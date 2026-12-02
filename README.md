@@ -15,7 +15,7 @@ Jedes Prüfungsthema wird **erklärt**, kann **direkt geübt** werden, und bei F
   - **SQL direkt im Browser** (SQLite) – eigene Abfragen ausführen, Ergebnis wird mit der Musterlösung verglichen
   - **Programmieraufgaben** im Prüfungsstil (JavaScript, mit Pseudocode-Musterlösung) und automatischen Tests
   - **Freitext- und Diagrammaufgaben** mit Erwartungshorizont, Stichwort-Check, Bewertungskriterien und Selbstbewertung
-- **8 Originalprüfungen** (Sommer 2025, Sommer 2026, Winter 2026/27 – jeweils Teil 1, Teil 2 und WiSo, Winter ohne WiSo) mit eigenen Lösungsvorschlägen: aufgabenweise üben oder komplett unter Zeitdruck schreiben. SQL- und Pseudocode-Aufgaben sind interaktiv lösbar, die SQL-Lösungen reproduzieren die Ergebnistabellen der Prüfungshefte.
+- **10 Originalprüfungen** (Sommer 2024 Teil 1+2, Sommer 2025 und Sommer 2026 jeweils Teil 1, Teil 2 und WiSo, Winter 2026/27 Teil 1+2) mit eigenen Lösungsvorschlägen: aufgabenweise üben oder komplett unter Zeitdruck schreiben. SQL- und Pseudocode-Aufgaben sind interaktiv lösbar, die SQL-Lösungen reproduzieren die Ergebnistabellen der Prüfungshefte.
 - **Prüfungssimulation** mit Timer (90 bzw. 60 Minuten), Auswertung und Note nach IHK-Notenschlüssel
 - **Wiederholen** nach dem Karteikasten-Prinzip (falsche Aufgaben kommen wieder, richtige in wachsenden Abständen)
 - **Belegsatz-Spickzettel** mit UML- und SQL-Notation
@@ -79,6 +79,6 @@ npm run build:vendor   # nur nötig, um sql.js / Anthropic-SDK zu aktualisieren
 
 ## Hinweis zu den Originalprüfungen
 
-Die Dateien `data/pruefungen-2025.js` und `data/pruefungen-2026.js` enthalten Aufgabentexte der IHK-Abschlussprüfungen (© ZPA Nord-West / IHK). Sie sind **nur für die private Prüfungsvorbereitung** gedacht. Das Repository deshalb **privat** halten und die App mit diesen Dateien nicht öffentlich (z. B. über öffentliches GitHub Pages) bereitstellen. Die Lösungen sind eigene Lösungsvorschläge, keine offiziellen IHK-Lösungshinweise.
+Die Dateien `data/pruefungen-2024.js`, `data/pruefungen-2025.js` und `data/pruefungen-2026.js` enthalten Aufgabentexte der IHK-Abschlussprüfungen (© ZPA Nord-West / IHK). Sie sind **nur für die private Prüfungsvorbereitung** gedacht. Das Repository deshalb **privat** halten und die App mit diesen Dateien nicht öffentlich (z. B. über öffentliches GitHub Pages) bereitstellen. Die Lösungen sind eigene Lösungsvorschläge, keine offiziellen IHK-Lösungshinweise.
 
 Alle übrigen Übungsaufgaben sind eigene Aufgaben im Stil der AP2. Rechtliche Werte (z. B. Beitragssätze) entsprechen dem Stand 2026 und ändern sich regelmäßig.
