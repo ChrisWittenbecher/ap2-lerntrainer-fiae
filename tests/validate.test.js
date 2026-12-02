@@ -206,3 +206,15 @@ test('Originalprüfungen: Netzplan Sommer 2026 und Speicherberechnung', () => {
   assert.equal(Math.round(4200 * 0.085 * 100) / 100, 357);
   assert.equal(Math.round(24860 / 220000 * 1000) / 10, 11.3);
 });
+
+test('AP2-Lerntrainer.html (Einzeldatei) ist aktuell und vollständig', () => {
+  const single = fs.readFileSync(path.join(root, 'AP2-Lerntrainer.html'), 'utf8');
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const files = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).concat(['vendor/sql-asm.js', 'vendor/anthropic-sdk.js']);
+  for (const f of files) {
+    const b64 = Buffer.from(fs.readFileSync(path.join(root, f), 'utf8'), 'utf8').toString('base64');
+    assert.ok(single.includes(b64), `${f} fehlt oder ist veraltet – bitte "npm run build:single" ausführen`);
+  }
+  assert.ok(single.includes(fs.readFileSync(path.join(root, 'css/style.css'), 'utf8')), 'CSS veraltet – "npm run build:single" ausführen');
+  assert.ok(!/<script src="(?!data:)/.test(single) && !/<link rel="stylesheet"/.test(single), 'Einzeldatei verweist noch auf externe Dateien');
+});

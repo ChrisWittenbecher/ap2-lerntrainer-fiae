@@ -20,7 +20,7 @@ Regeln:
   async function getClient() {
     const key = AP2.store.settings().apiKey;
     if (!key) throw new Error('Kein API-Key hinterlegt. Trage ihn unter ⚙︎ Einstellungen ein.');
-    await AP2.loadScript('vendor/anthropic-sdk.js');
+    if (!window.Anthropic) await AP2.loadScript('vendor/anthropic-sdk.js');
     return new window.Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
   }
   function model() { return AP2.store.settings().model || DEFAULT_MODEL; }

@@ -6,7 +6,7 @@
 
   async function init() {
     if (SQL) return SQL;
-    await AP2.loadScript('vendor/sql-asm.js');
+    if (!window.initSqlJs) await AP2.loadScript('vendor/sql-asm.js');
     SQL = await window.initSqlJs();
     return SQL;
   }

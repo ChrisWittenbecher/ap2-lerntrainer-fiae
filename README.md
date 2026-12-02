@@ -26,8 +26,11 @@ Jedes Prüfungsthema wird **erklärt**, kann **direkt geübt** werden, und bei F
 
 Keine Installation nötig – es ist eine statische Web-App:
 
-- **Lokal:** `index.html` im Browser öffnen (Doppelklick). Funktioniert auch offline.
+- **Am einfachsten:** Die Datei **`AP2-Lerntrainer.html`** herunterladen und per Doppelklick öffnen. Sie enthält alles (Design, Daten, SQL-Datenbank, KI-Tutor) und funktioniert auch offline und ohne die anderen Ordner.
+- **Alternativ:** ZIP herunterladen, **vollständig entpacken** (Rechtsklick → „Alle extrahieren“) und `index.html` öffnen. Wird `index.html` direkt im ZIP angeklickt, fehlen die Ordner `css`, `js` und `data` und die Seite bleibt leer.
 - **Online:** Über GitHub Pages möglich – wegen der Originalprüfungen aber nur, wenn die Seite nicht öffentlich ist (siehe Hinweis unten).
+
+Nach Änderungen an den Quelldateien die Einzeldatei neu bauen: `npm run build:single`.
 
 ## KI-Tutor einrichten (optional)
 

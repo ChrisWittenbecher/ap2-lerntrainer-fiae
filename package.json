@@ -4,7 +4,8 @@
   "description": "Lern-App für die AP2 Fachinformatiker Anwendungsentwicklung",
   "scripts": {
     "test": "node --test tests/validate.test.js",
-    "build:vendor": "esbuild scripts/anthropic-entry.js --bundle --minify --format=iife --platform=browser --outfile=vendor/anthropic-sdk.js && cp node_modules/sql.js/dist/sql-asm.js vendor/"
+    "build:vendor": "esbuild scripts/anthropic-entry.js --bundle --minify --format=iife --platform=browser --outfile=vendor/anthropic-sdk.js && cp node_modules/sql.js/dist/sql-asm.js vendor/",
+    "build:single": "node scripts/build-single.js"
   },
   "license": "ISC",
   "devDependencies": {
